@@ -155,7 +155,7 @@ export default function Home() {
                 </Card>
               </div>
               <div className="lg:col-span-2">
-                <LocationDetails location={searchResult} />
+                <LocationDetails location={searchResult} onRetrack={handleSearch} />
               </div>
             </div>
           )}

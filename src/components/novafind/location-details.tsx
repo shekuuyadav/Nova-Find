@@ -1,16 +1,19 @@
-import { MapPin, Target, Percent, Globe } from 'lucide-react';
+import { MapPin, Target, Percent, Globe, RefreshCw } from 'lucide-react';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { type SearchResult } from '@/lib/types';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 
 type LocationDetailsProps = {
   location: SearchResult;
+  onRetrack: (identifier: string) => void;
 };
 
 const DetailItem = ({ icon, label, value }: { icon: React.ReactNode, label: string, value: string | number }) => (
@@ -23,7 +26,7 @@ const DetailItem = ({ icon, label, value }: { icon: React.ReactNode, label: stri
     </div>
 )
 
-export function LocationDetails({ location }: LocationDetailsProps) {
+export function LocationDetails({ location, onRetrack }: LocationDetailsProps) {
   return (
     <Card>
       <CardHeader>
@@ -49,6 +52,12 @@ export function LocationDetails({ location }: LocationDetailsProps) {
             value={`${(location.confidence * 100).toFixed(0)}%`}
         />
       </CardContent>
+      <CardFooter>
+        <Button onClick={() => onRetrack(location.identifier)} className="w-full">
+            <RefreshCw />
+            <span>Retrack Now</span>
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
