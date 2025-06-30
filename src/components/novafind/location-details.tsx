@@ -55,7 +55,7 @@ export function LocationDetails({ location, onRetrack }: LocationDetailsProps) {
       <CardFooter>
         <Button onClick={() => onRetrack(location.identifier)} className="w-full">
             <RefreshCw />
-            <span>Retrack Now</span>
+            <span>Retrack Location</span>
         </Button>
       </CardFooter>
     </Card>
