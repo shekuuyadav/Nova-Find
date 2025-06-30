@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'static-map.openstreetmap.de',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };
