@@ -188,7 +188,6 @@ export default function Home() {
         <AnimatedGlobe />
         <div className="w-full space-y-2">
             <h1 className="text-3xl font-bold tracking-tighter">Welcome to NOVAFind</h1>
-            <p className="text-muted-foreground">Enter an identifier below to begin tracking.</p>
         </div>
         <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
       </div>
