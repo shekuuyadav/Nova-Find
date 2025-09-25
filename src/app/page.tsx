@@ -281,7 +281,7 @@ export default function Home() {
                     </div>
                     <DialogFooter>
                       <Button type="submit" className="w-full">
-                        Get Directions
+                        Provide Map Location
                       </Button>
                     </DialogFooter>
                   </form>
