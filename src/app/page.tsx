@@ -2,16 +2,31 @@
 
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { BotMessageSquare } from 'lucide-react';
+import { BotMessageSquare, Settings } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { TrackingForm } from '@/components/novafind/tracking-form';
 import { MapPlaceholder } from '@/components/novafind/map-placeholder';
 import { LocationDetails } from '@/components/novafind/location-details';
+import { HistoryPanel } from '@/components/novafind/history-panel';
 import { useHistory } from '@/hooks/use-history';
 import { getLocationAction } from '@/lib/actions';
 import { type SearchResult } from '@/lib/types';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarTrigger,
+  SidebarContent,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarInset,
+} from '@/components/ui/sidebar';
+import { Logo } from '@/components/novafind/logo';
+import { Separator } from '@/components/ui/separator';
 
 const AnimatedGlobe = () => (
     <svg
@@ -64,7 +79,7 @@ export default function Home() {
   const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const { addHistoryItem } = useHistory();
+  const { history, addHistoryItem, clearHistory } = useHistory();
 
   const handleSearch = async (identifier: string) => {
     setIsLoading(true);
@@ -89,6 +104,10 @@ export default function Home() {
     }
     setIsLoading(false);
   };
+  
+  const handleHistorySelect = (item: SearchResult) => {
+    setSearchResult(item);
+  }
 
   const InitialState = () => (
     <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm bg-card/50">
@@ -138,31 +157,57 @@ export default function Home() {
   );
 
   return (
-      <main className="flex min-h-svh flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6 lg:p-8 bg-background">
-        <div className="w-full max-w-md self-center">
-          <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
-        </div>
-        {!searchResult && !isLoading && <InitialState />}
-        {isLoading && <LoadingState />}
-        {searchResult && !isLoading && (
-          <div className="grid gap-6 lg:grid-cols-5 animate-in fade-in-50">
-            <div className="lg:col-span-3 space-y-6">
-               <MapPlaceholder location={searchResult} />
-               <Card>
-                  <CardHeader className="flex flex-row items-center gap-2">
-                      <BotMessageSquare className="size-5 text-primary" />
-                      <CardTitle>AI Summary</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <p className="text-muted-foreground">{searchResult.summary}</p>
-                  </CardContent>
-              </Card>
-            </div>
-            <div className="lg:col-span-2">
-              <LocationDetails location={searchResult} onRetrack={handleSearch} />
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <Logo />
+        </SidebarHeader>
+        <SidebarContent className="p-2">
+          <HistoryPanel history={history} onSelect={handleHistorySelect} onClear={clearHistory} />
+        </SidebarContent>
+        <SidebarFooter>
+          <Separator />
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Settings />
+                Settings
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <main className="flex min-h-svh flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6 lg:p-8 bg-background">
+          <div className="flex items-center gap-2">
+            <SidebarTrigger />
+            <div className="w-full max-w-md">
+              <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
             </div>
           </div>
-        )}
-      </main>
+          {!searchResult && !isLoading && <InitialState />}
+          {isLoading && <LoadingState />}
+          {searchResult && !isLoading && (
+            <div className="grid gap-6 lg:grid-cols-5 animate-in fade-in-50">
+              <div className="lg:col-span-3 space-y-6">
+                 <MapPlaceholder location={searchResult} />
+                 <Card>
+                    <CardHeader className="flex flex-row items-center gap-2">
+                        <BotMessageSquare className="size-5 text-primary" />
+                        <CardTitle>AI Summary</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">{searchResult.summary}</p>
+                    </CardContent>
+                </Card>
+              </div>
+              <div className="lg:col-span-2">
+                <LocationDetails location={searchResult} onRetrack={handleSearch} />
+              </div>
+            </div>
+          )}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
