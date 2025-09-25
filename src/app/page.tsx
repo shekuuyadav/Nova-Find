@@ -49,10 +49,6 @@ export default function Home() {
         <div className="p-4 bg-primary/10 rounded-full">
           <Globe className="size-16 text-primary" />
         </div>
-        <h3 className="text-2xl font-bold tracking-tight">Geolocate with Precision</h3>
-        <p className="text-muted-foreground max-w-md">
-          Enter an identifier like a phone number, IP address, or IMEI to begin tracking. Our AI will find its location.
-        </p>
       </div>
     </div>
   );
