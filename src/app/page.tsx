@@ -116,9 +116,6 @@ export default function Home() {
     <SidebarProvider defaultOpen>
       <div className="dark">
         <Sidebar collapsible="icon">
-          <SidebarHeader>
-            <Logo />
-          </SidebarHeader>
           <SidebarContent>
             
           </SidebarContent>
