@@ -2,6 +2,7 @@
 
 import { geolocateIdentifier } from "@/ai/flows/geolocate-identifier";
 import { summarizeLocationData } from "@/ai/flows/summarize-location-data";
+import { getDirections } from "@/ai/flows/get-directions";
 
 export async function getLocationAction(identifier: string) {
   if (!identifier) {
@@ -30,4 +31,19 @@ export async function getLocationAction(identifier: string) {
     console.error(e);
     return { error: `Failed to geolocate. ${errorMessage}` };
   }
+}
+
+export async function getDirectionsAction(start: string, end: string) {
+    if (!start || !end) {
+        return { error: "Start and end locations are required." };
+    }
+
+    try {
+        const result = await getDirections({ start, end });
+        return { directions: result.directions };
+    } catch (e) {
+        const errorMessage = e instanceof Error ? e.message : "An unexpected error occurred.";
+        console.error(e);
+        return { error: `Failed to get directions. ${errorMessage}` };
+    }
 }

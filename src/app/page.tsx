@@ -2,21 +2,22 @@
 
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { BotMessageSquare, Settings, Map, LocateFixed } from 'lucide-react';
+import { BotMessageSquare, Settings, Map, LocateFixed, Route, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { TrackingForm } from '@/components/novafind/tracking-form';
 import { MapPlaceholder } from '@/components/novafind/map-placeholder';
 import { LocationDetails } from '@/components/novafind/location-details';
 import { HistoryPanel } from '@/components/novafind/history-panel';
 import { useHistory } from '@/hooks/use-history';
-import { getLocationAction } from '@/lib/actions';
-import { type SearchResult } from '@/lib/types';
+import { getLocationAction, getDirectionsAction } from '@/lib/actions';
+import { type SearchResult, type Direction } from '@/lib/types';
 import {
   SidebarProvider,
   Sidebar,
@@ -88,6 +89,8 @@ export default function Home() {
   const [directionsOpen, setDirectionsOpen] = useState(false);
   const [startLocation, setStartLocation] = useState('');
   const [endLocation, setEndLocation] = useState('');
+  const [directions, setDirections] = useState<Direction[] | null>(null);
+  const [isGettingDirections, setIsGettingDirections] = useState(false);
 
   const handleSearch = async (identifier: string) => {
     if (!identifier) {
@@ -124,12 +127,24 @@ export default function Home() {
     setEndLocation(item.estimatedAddress);
   }
 
-  const handleGetDirections = (e: React.FormEvent) => {
+  const handleGetDirections = async (e: React.FormEvent) => {
     e.preventDefault();
     if (startLocation && endLocation) {
-        const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(startLocation)}&destination=${encodeURIComponent(endLocation)}`;
-        window.open(url, '_blank');
-        setDirectionsOpen(false);
+        setIsGettingDirections(true);
+        setDirections(null);
+        const result = await getDirectionsAction(startLocation, endLocation);
+        setIsGettingDirections(false);
+
+        if (result.error) {
+            toast({
+                variant: "destructive",
+                title: "Directions Error",
+                description: result.error,
+            });
+        } else if (result.directions) {
+            setDirections(result.directions);
+        }
+
     } else {
         toast({
             variant: 'destructive',
@@ -160,6 +175,10 @@ export default function Home() {
             description: "Geolocation is not supported by this browser.",
         })
     }
+  }
+  
+  const resetDirections = () => {
+    setDirections(null);
   }
 
   const InitialState = () => (
@@ -221,7 +240,7 @@ export default function Home() {
         <SidebarFooter>
           <Separator />
           <SidebarMenu>
-            <Dialog open={directionsOpen} onOpenChange={setDirectionsOpen}>
+            <Dialog open={directionsOpen} onOpenChange={(open) => { setDirectionsOpen(open); if (!open) resetDirections(); }}>
               <DialogTrigger asChild>
                 <SidebarMenuItem>
                     <SidebarMenuButton>
@@ -230,41 +249,74 @@ export default function Home() {
                     </SidebarMenuButton>
                 </SidebarMenuItem>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>Get Directions</DialogTitle>
                   <DialogDescription>Find the best route to your destination.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleGetDirections} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="start">Your Location</Label>
-                    <div className="flex items-center gap-2">
-                      <Input 
-                        id="start" 
-                        placeholder="Enter your starting point" 
-                        value={startLocation}
-                        onChange={(e) => setStartLocation(e.target.value)}
-                      />
-                      <Button type="button" variant="outline" size="icon" onClick={handleUseMyCurrentLocation} title="Use my current location">
-                          <LocateFixed className="size-4" />
-                      </Button>
+                {!directions && !isGettingDirections && (
+                  <form onSubmit={handleGetDirections} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="start">Your Location</Label>
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          id="start" 
+                          placeholder="Enter your starting point" 
+                          value={startLocation}
+                          onChange={(e) => setStartLocation(e.target.value)}
+                        />
+                        <Button type="button" variant="outline" size="icon" onClick={handleUseMyCurrentLocation} title="Use my current location">
+                            <LocateFixed className="size-4" />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="end">Destination</Label>
-                    <Input 
-                      id="end" 
-                      placeholder="Enter your destination"
-                      value={endLocation}
-                      onChange={(e) => setEndLocation(e.target.value)}
-                    />
-                  </div>
-                  <DialogFooter>
-                    <Button type="submit" className="w-full">
-                      Get Directions
-                    </Button>
-                  </DialogFooter>
-                </form>
+                    <div className="space-y-2">
+                      <Label htmlFor="end">Destination</Label>
+                      <Input 
+                        id="end" 
+                        placeholder="Enter your destination"
+                        value={endLocation}
+                        onChange={(e) => setEndLocation(e.target.value)}
+                      />
+                    </div>
+                    <DialogFooter>
+                      <Button type="submit" className="w-full">
+                        Get Directions
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                )}
+                {isGettingDirections && (
+                    <div className="flex items-center justify-center p-12">
+                        <Loader2 className="size-8 animate-spin text-primary" />
+                        <p className="ml-4 text-muted-foreground">Calculating route...</p>
+                    </div>
+                )}
+                {directions && (
+                    <div className="space-y-4">
+                        <ScrollArea className="h-72 w-full">
+                           <div className="p-1">
+                             {directions.map((dir) => (
+                                <div key={dir.step} className="flex items-start gap-4 p-2 rounded-md hover:bg-muted">
+                                    <div className="flex-shrink-0 flex flex-col items-center justify-center bg-primary text-primary-foreground rounded-full size-10">
+                                        <Route className="size-4" />
+                                        <span className="text-xs font-bold">{dir.step}</span>
+                                    </div>
+                                    <div className="flex-1">
+                                        <p>{dir.instruction}</p>
+                                        {dir.distance && <p className="text-sm text-muted-foreground">{dir.distance}</p>}
+                                    </div>
+                                </div>
+                            ))}
+                           </div>
+                        </ScrollArea>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={resetDirections}>
+                                New Search
+                            </Button>
+                        </DialogFooter>
+                    </div>
+                )}
               </DialogContent>
             </Dialog>
             <SidebarMenuItem>
