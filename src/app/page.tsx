@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { BotMessageSquare, Settings } from 'lucide-react';
+import { BotMessageSquare, Settings, Map } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/novafind/logo';
 import { Separator } from '@/components/ui/separator';
+import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 const AnimatedGlobe = () => (
     <svg
@@ -160,7 +161,10 @@ export default function Home() {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <Logo />
+            <Logo />
+            <SheetHeader className="sm:hidden">
+              <SheetTitle className="sr-only">Sidebar</SheetTitle>
+            </SheetHeader>
         </SidebarHeader>
         <SidebarContent className="p-2">
           <HistoryPanel history={history} onSelect={handleHistorySelect} onClear={clearHistory} />
@@ -168,6 +172,12 @@ export default function Home() {
         <SidebarFooter>
           <Separator />
           <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Map />
+                Directions
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton>
                 <Settings />
