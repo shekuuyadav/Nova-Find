@@ -87,6 +87,7 @@ export default function Home() {
   const { history, addHistoryItem, clearHistory } = useHistory();
 
   const [directionsOpen, setDirectionsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [startLocation, setStartLocation] = useState('');
   const [endLocation, setEndLocation] = useState('');
   const [directions, setDirections] = useState<Direction[] | null>(null);
@@ -281,7 +282,7 @@ export default function Home() {
                     </div>
                     <DialogFooter>
                       <Button type="submit" className="w-full">
-                        Provide Map Location
+                        Get Directions
                       </Button>
                     </DialogFooter>
                   </form>
@@ -319,12 +320,29 @@ export default function Home() {
                 )}
               </DialogContent>
             </Dialog>
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <Settings />
-                Settings
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+                <DialogTrigger asChild>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton>
+                            <Settings />
+                            Settings
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Settings</DialogTitle>
+                        <DialogDescription>
+                            Manage your application settings here.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4">
+                        <p className="text-center text-muted-foreground">
+                            Settings will be available in a future update.
+                        </p>
+                    </div>
+                </DialogContent>
+            </Dialog>
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
