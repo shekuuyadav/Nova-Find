@@ -48,7 +48,7 @@ export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
             <FormItem>
               <FormControl>
                 <Input 
-                  placeholder="Enter phone, IP, or IMEI..." 
+                  placeholder="Enter location" 
                   {...field}
                 />
               </FormControl>
