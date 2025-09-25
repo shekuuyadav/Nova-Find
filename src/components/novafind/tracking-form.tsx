@@ -4,15 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Search, Loader2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 
 const formSchema = z.object({
@@ -26,45 +19,43 @@ type TrackingFormProps = {
   isLoading: boolean;
 };
 
-export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      identifier: "",
-    },
-  });
+// Custom hook for debouncing
+function useDebounce(value: string, delay: number) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+  return debouncedValue;
+}
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    onSearch(values.identifier);
-  }
+export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
+  const [inputValue, setInputValue] = useState('');
+  const debouncedSearchTerm = useDebounce(inputValue, 500); // 500ms delay
+
+  useEffect(() => {
+    if (debouncedSearchTerm) {
+      onSearch(debouncedSearchTerm);
+    }
+  }, [debouncedSearchTerm]);
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="identifier"
-          render={({ field }) => (
-            <FormItem>
-              <FormControl>
-                <Input 
-                  placeholder="Enter location" 
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit" disabled={isLoading} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-          {isLoading ? (
-            <Loader2 className="animate-spin" />
-          ) : (
-            <Search />
-          )}
-          <span>{isLoading ? "Searching..." : "Search Location"}</span>
-        </Button>
-      </form>
-    </Form>
+    <div className="relative">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        placeholder="Enter IP, phone, or IMEI to track..."
+        className="pl-10"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        disabled={isLoading}
+      />
+      {isLoading && (
+        <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-muted-foreground" />
+      )}
+    </div>
   );
 }

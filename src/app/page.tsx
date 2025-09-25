@@ -90,6 +90,11 @@ export default function Home() {
   const [endLocation, setEndLocation] = useState('');
 
   const handleSearch = async (identifier: string) => {
+    if (!identifier) {
+      setSearchResult(null);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setSearchResult(null);
 
@@ -280,8 +285,8 @@ export default function Home() {
             </div>
           </div>
           {!searchResult && !isLoading && <InitialState />}
-          {isLoading && <LoadingState />}
-          {searchResult && !isLoading && (
+          {isLoading && !searchResult && <LoadingState />}
+          {searchResult && (
             <div className="grid gap-6 lg:grid-cols-5 animate-in fade-in-50">
               <div className="lg:col-span-3 space-y-6">
                  <MapPlaceholder location={searchResult} />
