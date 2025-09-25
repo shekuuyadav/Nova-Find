@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { Globe, Loader2, BotMessageSquare } from 'lucide-react';
+import { BotMessageSquare } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -12,6 +12,53 @@ import { LocationDetails } from '@/components/novafind/location-details';
 import { useHistory } from '@/hooks/use-history';
 import { getLocationAction } from '@/lib/actions';
 import { type SearchResult } from '@/lib/types';
+
+const AnimatedGlobe = () => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="-125 -125 250 250"
+      width="200"
+      height="200"
+      className="drop-shadow-lg"
+    >
+      <defs>
+        <path
+          id="land"
+          d="M-52 32l-4-4-4-4c-6-1-10 0-10-5-2-12 0-24 5-34 2-5 0-9-5-10-5-1-10 1-14 4l-4 3-4 4-2 3-2 3-2 4-3 3-3 2-4 2-4 1-4 1-3 1-3 0-3-1-3-1-3-2-2-3-2-4-2-5-2-5-3-4-4-3-5-2-5-2-6-1-7 0-7 1-6 2-5 3-4 4-4 5-3 5-3 6-3 6-2 6-2 7-1 7-1 7 0 6 0 6 1 5 1 5 1 4 2 4 2 3 2 3 3 2 4 1 4 1 5 0 5 0 5-1 5-1 4-2 4-2 3-3 2-4 2-4 1-4 1-4 0-4 0-3 1-3 1-2 2-2 3-2 4-1 4-1 5 0 5 0 5 1 5 1 4 2 3 2 3 3 2 4 2 4 1 4 1 4 0 4 0 3-1 3-1 2-2 2-3 2-4 1-4 1-5 0-5 0-5-1-5-1-4-2-3-2-3-3-2-4-2-4-1-4-1-4 0-4 0-3 1-3 1-2 2-2 3-2 4-1 4-1 5 0 5 0 5 1 5 1 4 2 3 2 3 3 2 4 2 4 1 4 1 4 0 4 0 3-1 3-1 2-2 2-3 2-4 1-4 1-5 0-5z"
+          fill="hsl(var(--primary))"
+          opacity="0.5"
+        />
+        <clipPath id="clip">
+          <circle cx="0" cy="0" r="100" />
+        </clipPath>
+      </defs>
+      <circle cx="0" cy="0" r="100" fill="hsl(var(--primary) / 0.1)" />
+      <g clipPath="url(#clip)">
+        <g>
+          <use href="#land" />
+          <use href="#land" transform="translate(200 0)" />
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            from="0 0"
+            to="-200 0"
+            dur="20s"
+            repeatCount="indefinite"
+          />
+        </g>
+      </g>
+      <circle
+        cx="0"
+        cy="0"
+        r="100"
+        stroke="hsl(var(--primary))"
+        strokeWidth="1"
+        fill="none"
+        opacity="0.2"
+      />
+    </svg>
+  );
+
 
 export default function Home() {
   const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
@@ -46,9 +93,7 @@ export default function Home() {
   const InitialState = () => (
     <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm bg-card/50">
       <div className="flex flex-col items-center gap-4 text-center p-8">
-        <div className="p-4 bg-primary/10 rounded-full">
-          <Globe className="size-16 text-primary" />
-        </div>
+        <AnimatedGlobe />
       </div>
     </div>
   );
