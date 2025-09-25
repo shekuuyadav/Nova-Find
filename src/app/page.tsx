@@ -2,9 +2,13 @@
 
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { BotMessageSquare, Settings, Map } from 'lucide-react';
+import { BotMessageSquare, Settings, Map, LocateFixed } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 import { TrackingForm } from '@/components/novafind/tracking-form';
 import { MapPlaceholder } from '@/components/novafind/map-placeholder';
@@ -81,6 +85,10 @@ export default function Home() {
   const { toast } = useToast();
   const { history, addHistoryItem, clearHistory } = useHistory();
 
+  const [directionsOpen, setDirectionsOpen] = useState(false);
+  const [startLocation, setStartLocation] = useState('');
+  const [endLocation, setEndLocation] = useState('');
+
   const handleSearch = async (identifier: string) => {
     setIsLoading(true);
     setSearchResult(null);
@@ -101,12 +109,52 @@ export default function Home() {
       };
       setSearchResult(newResult);
       addHistoryItem(newResult);
+      setEndLocation(newResult.estimatedAddress);
     }
     setIsLoading(false);
   };
   
   const handleHistorySelect = (item: SearchResult) => {
     setSearchResult(item);
+    setEndLocation(item.estimatedAddress);
+  }
+
+  const handleGetDirections = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (startLocation && endLocation) {
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(startLocation)}&destination=${encodeURIComponent(endLocation)}`;
+        window.open(url, '_blank');
+        setDirectionsOpen(false);
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'Missing Information',
+            description: 'Please provide both a start and destination location.',
+        })
+    }
+  }
+
+  const handleUseMyCurrentLocation = () => {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+            const { latitude, longitude } = position.coords;
+            // You can use a reverse geocoding service here to get address from coords,
+            // but for simplicity, we'll just use the coordinates.
+            setStartLocation(`${latitude}, ${longitude}`);
+        }, (error) => {
+            toast({
+                variant: 'destructive',
+                title: 'Geolocation Error',
+                description: error.message,
+            })
+        })
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'Unsupported',
+            description: "Geolocation is not supported by this browser.",
+        })
+    }
   }
 
   const InitialState = () => (
@@ -168,12 +216,52 @@ export default function Home() {
         <SidebarFooter>
           <Separator />
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <Map />
-                Directions
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            <Dialog open={directionsOpen} onOpenChange={setDirectionsOpen}>
+              <DialogTrigger asChild>
+                <SidebarMenuItem>
+                    <SidebarMenuButton>
+                        <Map />
+                        Directions
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Get Directions</DialogTitle>
+                  <DialogDescription>Find the best route to your destination.</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleGetDirections} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="start">Your Location</Label>
+                    <div className="flex items-center gap-2">
+                      <Input 
+                        id="start" 
+                        placeholder="Enter your starting point" 
+                        value={startLocation}
+                        onChange={(e) => setStartLocation(e.target.value)}
+                      />
+                      <Button type="button" variant="outline" size="icon" onClick={handleUseMyCurrentLocation} title="Use my current location">
+                          <LocateFixed className="size-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="end">Destination</Label>
+                    <Input 
+                      id="end" 
+                      placeholder="Enter your destination"
+                      value={endLocation}
+                      onChange={(e) => setEndLocation(e.target.value)}
+                    />
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit" className="w-full">
+                      Get Directions
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
             <SidebarMenuItem>
               <SidebarMenuButton>
                 <Settings />
