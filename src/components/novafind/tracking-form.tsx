@@ -11,7 +11,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -47,7 +46,6 @@ export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
           name="identifier"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Identifier</FormLabel>
               <FormControl>
                 <Input 
                   placeholder="Enter phone, IP, or IMEI..." 
