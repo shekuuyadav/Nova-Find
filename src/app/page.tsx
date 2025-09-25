@@ -116,9 +116,6 @@ export default function Home() {
     <SidebarProvider defaultOpen>
       <div className="dark">
         <Sidebar collapsible="icon">
-          <SidebarContent>
-            
-          </SidebarContent>
         </Sidebar>
       </div>
       <SidebarInset>
