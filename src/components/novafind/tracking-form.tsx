@@ -56,16 +56,8 @@ export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="relative">
-      <Input
-        placeholder="Enter IP, phone, or IMEI to track..."
-        className="h-12 text-base"
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
-        disabled={isLoading}
-      />
-      {isLoading && (
-        <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-muted-foreground" />
-      )}
     </form>
   );
 }
+
+    
