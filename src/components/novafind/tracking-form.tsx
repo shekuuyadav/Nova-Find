@@ -50,7 +50,7 @@ export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
               <FormLabel className="text-sidebar-foreground">Identifier</FormLabel>
               <FormControl>
                 <Input 
-                  placeholder="IP, Phone, IMEI..." 
+                  placeholder="Enter phone, IP, or IMEI..." 
                   {...field} 
                   className="bg-sidebar-accent border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/50"
                 />
@@ -65,7 +65,7 @@ export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
           ) : (
             <Search />
           )}
-          <span>{isLoading ? "Tracking..." : "Track"}</span>
+          <span>{isLoading ? "Searching..." : "Search Location"}</span>
         </Button>
       </form>
     </Form>
