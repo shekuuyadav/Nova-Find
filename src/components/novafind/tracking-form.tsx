@@ -47,12 +47,11 @@ export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
           name="identifier"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-sidebar-foreground">Identifier</FormLabel>
+              <FormLabel>Identifier</FormLabel>
               <FormControl>
                 <Input 
                   placeholder="Enter phone, IP, or IMEI..." 
-                  {...field} 
-                  className="bg-sidebar-accent border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/50"
+                  {...field}
                 />
               </FormControl>
               <FormMessage />
