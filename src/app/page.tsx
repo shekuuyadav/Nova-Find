@@ -120,24 +120,15 @@ export default function Home() {
             <Logo />
           </SidebarHeader>
           <SidebarContent>
-            <SidebarGroup>
-              <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
-            </SidebarGroup>
-            <SidebarSeparator />
-            <SidebarGroup className="flex-1 overflow-auto">
-              {isLoaded && (
-                <HistoryPanel
-                  history={history}
-                  onSelect={handleSelectHistory}
-                  onClear={clearHistory}
-                />
-              )}
-            </SidebarGroup>
+            
           </SidebarContent>
         </Sidebar>
       </div>
       <SidebarInset>
         <main className="flex min-h-svh flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6 lg:p-8">
+          <div className="w-full max-w-md self-center">
+            <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
+          </div>
           {!searchResult && !isLoading && <InitialState />}
           {isLoading && <LoadingState />}
           {searchResult && !isLoading && (
