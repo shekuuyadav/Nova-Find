@@ -38,17 +38,28 @@ export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
   const debouncedSearchTerm = useDebounce(inputValue, 500); // 500ms delay
 
   useEffect(() => {
-    if (debouncedSearchTerm) {
+    // Only search if the debounced term is not empty.
+    // This prevents searching when the input is cleared.
+    if (debouncedSearchTerm.trim()) {
       onSearch(debouncedSearchTerm);
+    } else {
+        // Optional: clear results when input is empty
+        onSearch('');
     }
-  }, [debouncedSearchTerm]);
+  }, [debouncedSearchTerm, onSearch]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // We can trigger a search on submit as well, in case the user hits Enter.
+    onSearch(inputValue);
+  }
 
   return (
-    <div className="relative">
+    <form onSubmit={handleSubmit} className="relative">
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
       <Input
         placeholder="Enter IP, phone, or IMEI to track..."
-        className="pl-10"
+        className="pl-10 h-12 text-base"
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
         disabled={isLoading}
@@ -56,6 +67,6 @@ export function TrackingForm({ onSearch, isLoading }: TrackingFormProps) {
       {isLoading && (
         <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-muted-foreground" />
       )}
-    </div>
+    </form>
   );
 }

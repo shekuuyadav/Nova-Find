@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { BotMessageSquare, Settings, Map, LocateFixed, Route, Loader2 } from 'lucide-react';
+import { BotMessageSquare, Settings, Map, LocateFixed, Route, Loader2, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-import { TrackingForm } from '@/components/novafind/tracking-form';
 import { MapPlaceholder } from '@/components/novafind/map-placeholder';
 import { LocationDetails } from '@/components/novafind/location-details';
 import { HistoryPanel } from '@/components/novafind/history-panel';
@@ -32,6 +31,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/novafind/logo';
 import { Separator } from '@/components/ui/separator';
+import { TrackingForm } from '@/components/novafind/tracking-form';
 
 const AnimatedGlobe = () => (
     <svg
@@ -183,9 +183,14 @@ export default function Home() {
   }
 
   const InitialState = () => (
-    <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm bg-card/50">
-      <div className="flex flex-col items-center gap-4 text-center p-8">
+    <div className="flex flex-1 items-center justify-center rounded-lg">
+      <div className="flex flex-col items-center gap-8 text-center p-8 w-full max-w-md">
         <AnimatedGlobe />
+        <div className="w-full space-y-2">
+            <h1 className="text-3xl font-bold tracking-tighter">Welcome to NOVAFind</h1>
+            <p className="text-muted-foreground">Enter an identifier below to begin tracking.</p>
+        </div>
+        <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
       </div>
     </div>
   );
@@ -350,9 +355,6 @@ export default function Home() {
         <main className="flex min-h-svh flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6 lg:p-8 bg-background">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
-            <div className="w-full max-w-md">
-              <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
-            </div>
           </div>
           {!searchResult && !isLoading && <InitialState />}
           {isLoading && !searchResult && <LoadingState />}
