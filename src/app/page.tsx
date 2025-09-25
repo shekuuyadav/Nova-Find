@@ -27,7 +27,6 @@ import {
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/novafind/logo';
 import { Separator } from '@/components/ui/separator';
-import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 const AnimatedGlobe = () => (
     <svg
@@ -162,9 +161,6 @@ export default function Home() {
       <Sidebar>
         <SidebarHeader>
             <Logo />
-            <SheetHeader className="sm:hidden">
-              <SheetTitle className="sr-only">Sidebar</SheetTitle>
-            </SheetHeader>
         </SidebarHeader>
         <SidebarContent className="p-2">
           <HistoryPanel history={history} onSelect={handleHistorySelect} onClear={clearHistory} />
