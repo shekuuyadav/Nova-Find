@@ -189,7 +189,9 @@ export default function Home() {
         <div className="w-full space-y-2">
             <h1 className="text-3xl font-bold tracking-tighter">Welcome to NOVAFind</h1>
         </div>
-        <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
+        <div className="w-full">
+          <TrackingForm onSearch={handleSearch} isLoading={isLoading} />
+        </div>
       </div>
     </div>
   );
@@ -381,5 +383,3 @@ export default function Home() {
     </SidebarProvider>
   );
 }
-
-    
